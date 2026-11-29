@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FrigoBest - Türkiye'nin En İyi Buzdolabı Mağazası</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="navbar">
+  <div class="nav-brand">❄️ FrigoBest</div>
+  <ul class="nav-links">
+    <li><a href="#anasayfa" class="nav-link" data-tab="anasayfa">Ana Sayfa</a></li>
+    <li><a href="#urunler" class="nav-link" data-tab="urunler">Ürünler</a></li>
+    <li><a href="#kampanyalar" class="nav-link" data-tab="kampanyalar">Kampanyalar</a></li>
+    <li><a href="#hakkimizda" class="nav-link" data-tab="hakkimizda">Hakkımızda</a></li>
+    <li><a href="#iletisim" class="nav-link" data-tab="iletisim">İletişim</a></li>
+  </ul>
+  <div class="nav-cart">
+    🛒 <span id="cart-count">0</span>
+  </div>
+</nav>
+
+<!-- HERO BANNER -->
+<section id="anasayfa" class="section hero" data-section="anasayfa">
+  <div class="hero-content">
+    <h1>Mutfağınızın Kalbi Burada</h1>
+    <p>En yeni teknoloji buzdolaplarını en uygun fiyatlarla keşfedin.</p>
+    <button class="btn btn-primary" data-track-click="hero-cta">Alışverişe Başla</button>
+  </div>
+  <!-- REKLAM 1 -->
+  <div class="ad-banner" data-ad-id="hero-banner-yaz-kampanyasi" data-ad-name="Yaz Kampanyası Banner">
+    <span class="ad-label">REKLAM</span>
+    <div class="ad-content">
+      <h3>🌞 Yaz Kampanyası</h3>
+      <p>Tüm No-Frost modellerinde <strong>%30 indirim!</strong></p>
+      <button class="btn btn-ad" data-track-ad="yaz-kampanyasi-banner">Fırsatı Kaçırma</button>
+    </div>
+  </div>
+</section>
+
+<!-- ÜRÜNLER -->
+<section id="urunler" class="section products-section" data-section="urunler">
+  <h2 class="section-title">Ürünlerimiz</h2>
+
+  <!-- FİLTRELER -->
+  <div class="filters">
+    <button class="filter-btn active" data-filter="tumu" data-track-click="filter-tumu">Tümü</button>
+    <button class="filter-btn" data-filter="nofrost" data-track-click="filter-nofrost">No-Frost</button>
+    <button class="filter-btn" data-filter="statik" data-track-click="filter-statik">Statik</button>
+    <button class="filter-btn" data-filter="ankastre" data-track-click="filter-ankastre">Ankastre</button>
+    <button class="filter-btn" data-filter="frigo" data-track-click="filter-frigo">Mini Frigo</button>
+  </div>
+
+  <!-- YAN REKLAM -->
+  <div class="ad-sidebar" data-ad-id="sidebar-garanti" data-ad-name="5 Yıl Garanti Sidebar">
+    <span class="ad-label">REKLAM</span>
+    <img src="https://via.placeholder.com/200x300/0ea5e9/ffffff?text=5+Yıl+Garanti" alt="5 Yıl Garanti">
+    <p>5 Yıl Garanti Fırsatı</p>
+    <button class="btn btn-ad-small" data-track-ad="sidebar-garanti">İncele</button>
+  </div>
+
+  <div class="products-grid" id="products-grid">
+
+    <div class="product-card" data-category="nofrost" data-product-id="1">
+      <div class="product-badge">Çok Satan</div>
+      <div class="product-img">🧊</div>
+      <h3>Samsung RS67A8811B1</h3>
+      <p class="product-desc">French Door No-Frost, 635L, Metal Cooling</p>
+      <div class="product-stars">★★★★★</div>
+      <div class="product-price">
+        <span class="old-price">34.999 ₺</span>
+        <span class="new-price">27.999 ₺</span>
+      </div>
+      <div class="product-actions">
+        <button class="btn btn-primary" data-track-click="product-1-sepet" data-product="Samsung RS67A8811B1">Sepete Ekle</button>
+        <button class="btn btn-secondary" data-track-click="product-1-incele" data-product="Samsung RS67A8811B1">İncele</button>
+      </div>
+    </div>
+
+    <div class="product-card" data-category="nofrost" data-product-id="2">
+      <div class="product-img">❄️</div>
+      <h3>LG GBB72SWUGN</h3>
+      <p class="product-desc">Total No-Frost, 384L, Door Cooling+</p>
+      <div class="product-stars">★★★★☆</div>
+      <div class="product-price">
+        <span class="old-price">22.499 ₺</span>
+        <span class="new-price">18.999 ₺</span>
+      </div>
+      <div class="product-actions">
+        <button class="btn btn-primary" data-track-click="product-2-sepet" data-product="LG GBB72SWUGN">Sepete Ekle</button>
+        <button class="btn btn-secondary" data-track-click="product-2-incele" data-product="LG GBB72SWUGN">İncele</button>
+      </div>
+    </div>
+
+    <div class="product-card" data-category="statik" data-product-id="3">
+      <div class="product-badge sale">İndirim</div>
+      <div class="product-img">🔵</div>
+      <h3>Arçelik 270380 MI</h3>
+      <p class="product-desc">Statik Buzdolabı, 270L, A++ Enerji</p>
+      <div class="product-stars">★★★★☆</div>
+      <div class="product-price">
+        <span class="new-price">12.999 ₺</span>
+      </div>
+      <div class="product-actions">
+        <button class="btn btn-primary" data-track-click="product-3-sepet" data-product="Arçelik 270380 MI">Sepete Ekle</button>
+        <button class="btn btn-secondary" data-track-click="product-3-incele" data-product="Arçelik 270380 MI">İncele</button>
+      </div>
+    </div>
+
+    <div class="product-card" data-category="ankastre" data-product-id="4">
+      <div class="product-img">🏠</div>
+      <h3>Bosch KIL82VFE0</h3>
+      <p class="product-desc">Ankastre Buzdolabı, 188L, VitaFresh</p>
+      <div class="product-stars">★★★★★</div>
+      <div class="product-price">
+        <span class="old-price">18.799 ₺</span>
+        <span class="new-price">15.499 ₺</span>
+      </div>
+      <div class="product-actions">
+        <button class="btn btn-primary" data-track-click="product-4-sepet" data-product="Bosch KIL82VFE0">Sepete Ekle</button>
+        <button class="btn btn-secondary" data-track-click="product-4-incele" data-product="Bosch KIL82VFE0">İncele</button>
+      </div>
+    </div>
+
+    <div class="product-card" data-category="frigo" data-product-id="5">
+      <div class="product-img">🧴</div>
+      <h3>Vestel Mini 45</h3>
+      <p class="product-desc">Mini Buzdolabı, 45L, Ofis & Oda</p>
+      <div class="product-stars">★★★☆☆</div>
+      <div class="product-price">
+        <span class="new-price">3.299 ₺</span>
+      </div>
+      <div class="product-actions">
+        <button class="btn btn-primary" data-track-click="product-5-sepet" data-product="Vestel Mini 45">Sepete Ekle</button>
+        <button class="btn btn-secondary" data-track-click="product-5-incele" data-product="Vestel Mini 45">İncele</button>
+      </div>
+    </div>
+
+    <div class="product-card" data-category="nofrost" data-product-id="6">
+      <div class="product-badge new">Yeni</div>
+      <div class="product-img">💎</div>
+      <h3>Siemens KA95FPEA0N</h3>
+      <p class="product-desc">Side-by-Side No-Frost, 605L, iQ700</p>
+      <div class="product-stars">★★★★★</div>
+      <div class="product-price">
+        <span class="old-price">54.999 ₺</span>
+        <span class="new-price">46.999 ₺</span>
+      </div>
+      <div class="product-actions">
+        <button class="btn btn-primary" data-track-click="product-6-sepet" data-product="Siemens KA95FPEA0N">Sepete Ekle</button>
+        <button class="btn btn-secondary" data-track-click="product-6-incele" data-product="Siemens KA95FPEA0N">İncele</button>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- KAMPANYALAR -->
+<section id="kampanyalar" class="section campaigns-section" data-section="kampanyalar">
+  <h2 class="section-title">Kampanyalar</h2>
+  <div class="campaigns-grid">
+
+    <div class="campaign-card ad-banner" data-ad-id="kampanya-taksit" data-ad-name="12 Taksit Kampanyası">
+      <span class="ad-label">REKLAM</span>
+      <h3>💳 12 Taksit</h3>
+      <p>Tüm ürünlerde faizsiz 12 taksit imkânı. Sadece bu hafta!</p>
+      <button class="btn btn-ad" data-track-ad="kampanya-taksit">Hemen Al</button>
+    </div>
+
+    <div class="campaign-card ad-banner" data-ad-id="kampanya-ucretsiz-kargo" data-ad-name="Ücretsiz Kargo Kampanyası">
+      <span class="ad-label">REKLAM</span>
+      <h3>🚚 Ücretsiz Kargo</h3>
+      <p>1.500 ₺ üzeri tüm siparişlerde ücretsiz teslimat ve kurulum.</p>
+      <button class="btn btn-ad" data-track-ad="kampanya-ucretsiz-kargo">Detaylar</button>
+    </div>
+
+    <div class="campaign-card ad-banner" data-ad-id="kampanya-eski-al-yeni-al" data-ad-name="Eski Al Yeni Al">
+      <span class="ad-label">REKLAM</span>
+      <h3>♻️ Eski'ni Getir</h3>
+      <p>Eski buzdolabını getir, yeni modelde <strong>2.000 ₺</strong> indirim kazan.</p>
+      <button class="btn btn-ad" data-track-ad="kampanya-eski-al-yeni-al">Başvur</button>
+    </div>
+
+    <div class="campaign-card ad-banner" data-ad-id="kampanya-energy-star" data-ad-name="A+++ Enerji Kampanyası">
+      <span class="ad-label">REKLAM</span>
+      <h3>⚡ A+++ Enerji</h3>
+      <p>Enerji tasarruflu modellerde ek %10 indirim. Hem tasarruf et hem kazan.</p>
+      <button class="btn btn-ad" data-track-ad="kampanya-energy-star">İncele</button>
+    </div>
+
+  </div>
+</section>
+
+<!-- HAKKIMIZDA -->
+<section id="hakkimizda" class="section about-section" data-section="hakkimizda">
+  <h2 class="section-title">Hakkımızda</h2>
+  <div class="about-content">
+    <div class="about-text">
+      <h3>20 Yıllık Deneyim</h3>
+      <p>FrigoBest olarak 2004'ten bu yana Türkiye genelinde 500.000'den fazla müşteriye hizmet verdik. Güvenilir markalar, rekabetçi fiyatlar ve mükemmel satış sonrası destek ile yanınızdayız.</p>
+      <ul class="about-stats">
+        <li><span>500K+</span> Mutlu Müşteri</li>
+        <li><span>200+</span> Ürün Çeşidi</li>
+        <li><span>81</span> İlde Teslimat</li>
+        <li><span>20</span> Yıl Deneyim</li>
+      </ul>
+    </div>
+    <!-- YAN REKLAM -->
+    <div class="ad-banner ad-about" data-ad-id="about-servis" data-ad-name="7/24 Servis Reklamı">
+      <span class="ad-label">REKLAM</span>
+      <h3>🛠️ 7/24 Teknik Servis</h3>
+      <p>Yıllık bakım paketi satın al, tüm arızalar ücretsiz!</p>
+      <button class="btn btn-ad" data-track-ad="about-servis">Paket Al</button>
+    </div>
+  </div>
+</section>
+
+<!-- İLETİŞİM -->
+<section id="iletisim" class="section contact-section" data-section="iletisim">
+  <h2 class="section-title">İletişim</h2>
+  <div class="contact-grid">
+    <div class="contact-form">
+      <h3>Bize Yazın</h3>
+      <form id="contact-form" data-track-click="contact-form-submit">
+        <input type="text" placeholder="Adınız" data-track-click="contact-name-field">
+        <input type="email" placeholder="E-posta" data-track-click="contact-email-field">
+        <textarea placeholder="Mesajınız" rows="4" data-track-click="contact-message-field"></textarea>
+        <button type="submit" class="btn btn-primary" data-track-click="contact-submit-btn">Gönder</button>
+      </form>
+    </div>
+    <div class="contact-info">
+      <h3>İletişim Bilgileri</h3>
+      <p>📍 Atatürk Cad. No:42, İstanbul</p>
+      <p>📞 0850 123 45 67</p>
+      <p>✉️ info@example.com</p>
+      <p>🕐 Pzt-Cmt: 09:00 - 20:00</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <p>© 2026 FrigoBest. Tüm hakları saklıdır.</p>
+  <p style="font-size:0.75rem; opacity:0.6;">Bu site kullanıcı deneyimi analizi için anonim davranış verisi toplar.</p>
+</footer>
+
+<!-- FLOATING AD -->
+<div class="ad-floating" id="floating-ad" data-ad-id="floating-indirim" data-ad-name="Floating Anlık İndirim">
+  <button class="ad-close" id="ad-close-btn">✕</button>
+  <span class="ad-label">REKLAM</span>
+  <h4>⏰ Son 2 Saat!</h4>
+  <p>Sepetine ekle, ekstra %5 kazan</p>
+  <button class="btn btn-ad-small" data-track-ad="floating-indirim">Kullan</button>
+</div>
+
+<!-- SEPET MODAL -->
+<div class="modal-overlay" id="cart-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>🛒 Sepetim</h2>
+      <button class="modal-close" id="cart-close">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="cart-items"></div>
+      <div class="cart-empty" id="cart-empty">Sepetiniz boş.</div>
+    </div>
+    <div class="modal-footer" id="cart-footer">
+      <div class="cart-total">Toplam: <strong id="cart-total-price">0 ₺</strong></div>
+      <button class="btn btn-primary" id="checkout-btn">Ödemeye Geç →</button>
+    </div>
+  </div>
+</div>
+
+<!-- CHECKOUT MODAL -->
+<div class="modal-overlay" id="checkout-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="checkout-title">📦 Teslimat Bilgileri</h2>
+      <button class="modal-close" id="checkout-close">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="checkout-steps">
+        <span class="step active">1. Teslimat</span>
+        <span class="step-arrow">→</span>
+        <span class="step">2. Ödeme</span>
+        <span class="step-arrow">→</span>
+        <span class="step">✓ Tamamlandı</span>
+      </div>
+
+      <!-- ADIM 1: TESLİMAT -->
+      <form id="shipping-form" class="checkout-form">
+        <div class="form-row">
+          <input type="text" placeholder="Ad" required>
+          <input type="text" placeholder="Soyad" required>
+        </div>
+        <input type="text" placeholder="Adres" required>
+        <div class="form-row">
+          <input type="text" placeholder="İl" required>
+          <input type="text" placeholder="İlçe" required>
+        </div>
+        <input type="tel" placeholder="Telefon (5XX XXX XX XX)" required>
+        <button type="submit" class="btn btn-primary btn-full">Devam Et →</button>
+      </form>
+
+      <!-- ADIM 2: ÖDEME -->
+      <form id="payment-form" class="checkout-form hidden">
+        <input type="text" placeholder="Kart Üzerindeki İsim" required>
+        <input type="text" placeholder="Kart Numarası (16 hane)" required maxlength="19">
+        <div class="form-row">
+          <input type="text" placeholder="AA/YY" required maxlength="5">
+          <input type="text" placeholder="CVV" required maxlength="3">
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Siparişi Tamamla ✓</button>
+      </form>
+
+      <!-- ADIM 3: BAŞARI -->
+      <div id="checkout-success" class="checkout-success hidden">
+        <div class="success-icon">✅</div>
+        <h3>Siparişiniz Alındı!</h3>
+        <p>Kısa sürede kargoya verilecektir. Teşekkürler!</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ANALİTİK DASHBOARD BUTONU -->
+<a href="dashboard.html" class="dashboard-btn" target="_blank" title="Analitik Paneli">📊</a>
+
+<script src="tracker.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

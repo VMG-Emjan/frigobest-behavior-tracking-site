@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FrigoBest - Analitik Paneli</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', sans-serif; background: #0f172a; color: #e2e8f0; min-height: 100vh; }
+
+    header {
+      background: #1e293b; padding: 1rem 2rem;
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid #334155;
+    }
+    header h1 { font-size: 1.3rem; color: #7dd3fc; }
+    header p { font-size: 0.8rem; color: #64748b; }
+    .header-actions { display: flex; gap: 0.75rem; }
+
+    .btn {
+      padding: 8px 16px; border: none; border-radius: 8px;
+      cursor: pointer; font-size: 0.8rem; font-weight: 600;
+    }
+    .btn-export { background: #0ea5e9; color: #fff; }
+    .btn-clear { background: #ef4444; color: #fff; }
+    .btn-refresh { background: #10b981; color: #fff; }
+    .btn:hover { opacity: 0.85; }
+
+    main { padding: 2rem; max-width: 1400px; margin: 0 auto; }
+
+    /* SUMMARY CARDS */
+    .summary-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 1rem; margin-bottom: 2rem;
+    }
+    .stat-card {
+      background: #1e293b; border-radius: 12px; padding: 1.25rem;
+      border-left: 4px solid #0ea5e9;
+    }
+    .stat-card.green { border-left-color: #10b981; }
+    .stat-card.yellow { border-left-color: #f59e0b; }
+    .stat-card.red { border-left-color: #ef4444; }
+    .stat-card.purple { border-left-color: #8b5cf6; }
+    .stat-card.orange { border-left-color: #f97316; }
+    .stat-card .label { font-size: 0.72rem; color: #64748b; margin-bottom: 0.25rem; text-transform: uppercase; letter-spacing: 0.5px; }
+    .stat-card .value { font-size: 2rem; font-weight: 800; color: #f8fafc; }
+    .stat-card .sub { font-size: 0.72rem; color: #94a3b8; margin-top: 0.25rem; }
+
+    /* SECTIONS */
+    .panel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem; }
+    .panel { background: #1e293b; border-radius: 12px; padding: 1.5rem; }
+    .panel h2 { font-size: 1rem; color: #7dd3fc; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid #334155; }
+    .panel.full { grid-column: 1 / -1; }
+
+    /* SECTION TIME BARS */
+    .section-bar { margin-bottom: 1rem; }
+    .section-bar .name { font-size: 0.85rem; color: #cbd5e1; margin-bottom: 0.3rem; display: flex; justify-content: space-between; }
+    .bar-track { background: #334155; border-radius: 4px; height: 10px; }
+    .bar-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, #0ea5e9, #38bdf8); transition: width 0.5s; }
+    .bar-fill.green { background: linear-gradient(90deg, #10b981, #34d399); }
+
+    /* TABLES */
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th { text-align: left; padding: 8px 10px; color: #64748b; border-bottom: 1px solid #334155; font-weight: 600; font-size: 0.75rem; text-transform: uppercase; }
+    td { padding: 8px 10px; border-bottom: 1px solid #1e293b; color: #cbd5e1; }
+    tr:last-child td { border-bottom: none; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: 700; }
+    .badge-click { background: #ef444422; color: #ef4444; }
+    .badge-impression { background: #0ea5e922; color: #0ea5e9; }
+    .badge-banner { background: #f59e0b22; color: #f59e0b; }
+
+    /* CLICK LIST */
+    .click-list { max-height: 280px; overflow-y: auto; }
+    .click-item {
+      padding: 8px 0; border-bottom: 1px solid #334155;
+      display: flex; gap: 1rem; align-items: center; font-size: 0.82rem;
+    }
+    .click-item:last-child { border-bottom: none; }
+    .click-time { color: #475569; font-size: 0.72rem; min-width: 70px; }
+    .click-id { color: #7dd3fc; min-width: 140px; font-weight: 600; }
+    .click-text { color: #94a3b8; }
+
+    /* VISIBILITY LOG */
+    .vis-log { max-height: 200px; overflow-y: auto; font-size: 0.8rem; }
+    .vis-entry { padding: 4px 0; border-bottom: 1px solid #334155; display: flex; gap: 1rem; color: #94a3b8; }
+    .vis-entry .type { min-width: 120px; }
+    .vis-visible { color: #10b981; }
+    .vis-hidden { color: #ef4444; }
+
+    /* ECOM FUNNEL */
+    .funnel { display: flex; align-items: stretch; gap: 2px; flex-wrap: wrap; }
+    .funnel-step {
+      flex: 1; min-width: 90px; text-align: center; padding: 1rem 0.4rem;
+      background: #0f172a; border-radius: 8px; position: relative;
+    }
+    .funnel-step::after {
+      content: '›'; position: absolute; right: -8px; top: 50%;
+      transform: translateY(-50%); color: #334155; z-index: 1; font-size: 1.4rem;
+    }
+    .funnel-step:last-child::after { display: none; }
+    .funnel-step .f-count { font-size: 1.8rem; font-weight: 800; color: #0ea5e9; }
+    .funnel-step .f-label { font-size: 0.68rem; color: #64748b; margin-top: 0.25rem; line-height: 1.3; }
+    .funnel-step .f-pct { font-size: 0.75rem; color: #10b981; margin-top: 0.3rem; font-weight: 700; }
+    .funnel-step .f-pct.low { color: #ef4444; }
+
+    /* ECOM EVENT LOG */
+    .ecom-log { max-height: 280px; overflow-y: auto; }
+    .ecom-entry {
+      padding: 6px 0; border-bottom: 1px solid #334155;
+      display: flex; gap: 0.75rem; align-items: flex-start; font-size: 0.82rem;
+    }
+    .ecom-entry:last-child { border-bottom: none; }
+    .ecom-time { color: #475569; font-size: 0.7rem; min-width: 65px; padding-top: 1px; }
+    .ecom-event { font-weight: 700; min-width: 155px; font-size: 0.78rem; }
+    .ecom-detail { color: #94a3b8; font-size: 0.76rem; }
+
+    .ev-add_to_cart { color: #10b981; }
+    .ev-remove_from_cart { color: #ef4444; }
+    .ev-view_cart { color: #0ea5e9; }
+    .ev-begin_checkout { color: #8b5cf6; }
+    .ev-add_shipping_info { color: #f59e0b; }
+    .ev-add_payment_info { color: #f97316; }
+    .ev-view_item_list { color: #475569; }
+    .ev-view_item { color: #64748b; }
+    .ev-select_item { color: #7dd3fc; }
+
+    /* EMPTY STATE */
+    .empty { color: #475569; text-align: center; padding: 2rem; font-size: 0.9rem; }
+
+    /* SCROLL */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+
+    .session-info { font-size: 0.78rem; color: #475569; }
+    .session-info span { color: #7dd3fc; }
+
+    .section-divider {
+      font-size: 0.7rem; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 1px; color: #334155; margin: 2rem 0 1rem;
+      display: flex; align-items: center; gap: 0.75rem;
+    }
+    .section-divider::before, .section-divider::after {
+      content: ''; flex: 1; height: 1px; background: #1e293b;
+    }
+
+    /* BRAND FILTER */
+    .brand-filters { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .brand-btn {
+      padding: 4px 12px; border: 1px solid #334155; background: #0f172a;
+      border-radius: 20px; cursor: pointer; font-size: 0.78rem; font-weight: 600;
+      color: #64748b; transition: all 0.15s;
+    }
+    .brand-btn.active, .brand-btn:hover { background: #0ea5e9; border-color: #0ea5e9; color: #fff; }
+
+    @media (max-width: 900px) { .panel-grid { grid-template-columns: 1fr; } .funnel-step { min-width: 70px; } }
+  </style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>📊 FrigoBest Analitik Paneli</h1>
+    <p id="session-info" class="session-info">Yükleniyor...</p>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-refresh" onclick="loadData()">↺ Yenile</button>
+    <button class="btn btn-export" onclick="exportData()">⬇ JSON İndir</button>
+    <button class="btn btn-clear" onclick="clearData()">🗑 Verileri Sil</button>
+  </div>
+</header>
+
+<main>
+  <!-- DAVRANIŞSAL ÖZET -->
+  <div class="section-divider">Davranışsal Özet</div>
+  <div class="summary-grid">
+    <div class="stat-card"><div class="label">Toplam Tıklama</div><div class="value" id="total-clicks">0</div><div class="sub">Bu oturumda</div></div>
+    <div class="stat-card green"><div class="label">Reklam Etkileşimi</div><div class="value" id="total-ad-interactions">0</div><div class="sub">Tıklama + Görüntüleme</div></div>
+    <div class="stat-card yellow"><div class="label">Reklam Tıklaması</div><div class="value" id="total-ad-clicks">0</div><div class="sub">Buton tıklamaları</div></div>
+    <div class="stat-card purple"><div class="label">Sekme Değiştirme</div><div class="value" id="total-tab-switches">0</div><div class="sub">Kez sekme kapatıldı</div></div>
+    <div class="stat-card red"><div class="label">Ort. Max Scroll</div><div class="value" id="max-scroll">%0</div><div class="sub" id="max-scroll-sub">oturum verisi yok</div></div>
+  </div>
+
+  <!-- E-TİCARET ÖZET -->
+  <div class="section-divider">E-Ticaret Özeti</div>
+  <div class="summary-grid">
+    <div class="stat-card"><div class="label">Ürün Görüntüleme</div><div class="value" id="ecom-view-item">0</div><div class="sub">view_item</div></div>
+    <div class="stat-card green"><div class="label">Sepete Ekleme</div><div class="value" id="ecom-add-cart">0</div><div class="sub">add_to_cart</div></div>
+    <div class="stat-card red"><div class="label">Sepetten Çıkarma</div><div class="value" id="ecom-remove-cart">0</div><div class="sub">remove_from_cart</div></div>
+    <div class="stat-card purple"><div class="label">Ödeme Başlatma</div><div class="value" id="ecom-checkout">0</div><div class="sub">begin_checkout</div></div>
+    <div class="stat-card orange"><div class="label">Tamamlanan Sipariş</div><div class="value" id="ecom-complete">0</div><div class="sub">add_payment_info</div></div>
+    <div class="stat-card yellow"><div class="label">Toplam Ciro</div><div class="value" id="ecom-revenue">0</div><div class="sub">₺ tamamlanan siparişler</div></div>
+    <div class="stat-card green"><div class="label">Dönüşüm Oranı</div><div class="value" id="ecom-conv">%0</div><div class="sub">sepet → ödeme</div></div>
+  </div>
+
+  <!-- E-TİCARET PANELLERİ -->
+  <div class="section-divider">E-Ticaret Analizi</div>
+  <div class="panel-grid">
+
+    <!-- CHECKOUT FUNNELI -->
+    <div class="panel full">
+      <h2>🛒 Checkout Funneli</h2>
+      <div class="funnel" id="ecom-funnel">
+        <div class="empty">Henüz e-ticaret verisi yok. Siteyi ziyaret edin.</div>
+      </div>
+    </div>
+
+    <!-- ÜRÜN PERFORMANSI -->
+    <div class="panel full">
+      <h2>📦 Ürün Performansı</h2>
+      <div class="brand-filters" id="brand-filters"></div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Ürün</th><th>Görüntüleme</th><th>Sepete Ekleme</th><th>Sepetten Çıkarma</th><th>Tamamlanan</th><th>Başarı %</th></tr></thead>
+          <tbody id="product-table"><tr><td colspan="6" class="empty">Henüz ürün verisi yok.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SON E-TİCARET OLAYLARI -->
+    <div class="panel">
+      <h2>⚡ Son E-Ticaret Olayları</h2>
+      <div class="ecom-log" id="ecom-log"><div class="empty">E-ticaret olayı yok.</div></div>
+    </div>
+
+  </div>
+
+  <!-- DAVRANIŞSAL PANELLERİ -->
+  <div class="section-divider">Davranışsal Analiz</div>
+  <div class="panel-grid">
+
+    <!-- BÖLÜM ZAMAN -->
+    <div class="panel">
+      <h2>⏱ Bölümde Geçirilen Süre</h2>
+      <div id="section-times"><div class="empty">Henüz veri yok. Siteyi ziyaret edin.</div></div>
+    </div>
+
+    <!-- OTURUM BAZLI SCROLL -->
+    <div class="panel">
+      <h2>📜 Oturum Bazlı Max Scroll</h2>
+      <div id="session-scroll"><div class="empty">Henüz scroll verisi yok.</div></div>
+    </div>
+
+    <!-- REKLAM PERFORMANSI -->
+    <div class="panel">
+      <h2>📢 Reklam Performansı</h2>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Reklam</th><th>Görüntülenme</th><th>Tıklanma</th><th>CTR</th></tr></thead>
+          <tbody id="ad-table"><tr><td colspan="4" class="empty">Henüz reklam verisi yok.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TIKLAMA AKIŞI -->
+    <div class="panel">
+      <h2>🖱 Son Tıklamalar</h2>
+      <div class="click-list" id="click-list"><div class="empty">Tıklama verisi yok.</div></div>
+    </div>
+
+    <!-- SEKME GÖRÜNÜRLÜKLERİ -->
+    <div class="panel">
+      <h2>👁 Sekme Görünürlük Logları</h2>
+      <div class="vis-log" id="vis-log"><div class="empty">Görünürlük verisi yok.</div></div>
+    </div>
+
+    <!-- NAV TAKİBİ -->
+    <div class="panel full">
+      <h2>🧭 Navigasyon Hareketleri</h2>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Zaman</th><th>Sekme</th><th>Metin</th></tr></thead>
+          <tbody id="nav-table"><tr><td colspan="3" class="empty">Navigasyon verisi yok.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- GELİŞTİRİCİ ARAÇLARI -->
+  <div class="section-divider">Geliştirici Araçları</div>
+  <div class="panel full" style="border:1px dashed #334155;">
+    <h2>🧪 Çoklu Oturum Test Enjektörü</h2>
+    <p style="font-size:0.82rem;color:#64748b;margin-bottom:1rem;">
+      3 farklı oturum simüle eder: <strong style="color:#10b981">Yüksek</strong> /
+      <strong style="color:#f59e0b">Orta</strong> /
+      <strong style="color:#ef4444">Düşük</strong> etkileşim.
+      Her oturumda scroll, section, reklam ve e-ticaret verisi üretilir.
+      Test sonrası üstteki "Verileri Sil" butonu kullan.
+    </p>
+    <div style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap;">
+      <button class="btn" style="background:#8b5cf6;color:#fff" onclick="injectTestData()">⚡ Test Verisi Enjekte Et</button>
+      <span id="inject-status" style="font-size:0.82rem;color:#64748b;"></span>
+    </div>
+    <div id="inject-preview" style="margin-top:1rem;font-size:0.8rem;color:#475569;line-height:1.8;"></div>
+  </div>
+
+</main>
+
+<script>
+  let selectedBrand = 'all';
+  let _productData = {};
+
+  function setBrandFilter(brand) {
+    selectedBrand = brand;
+    document.querySelectorAll('.brand-btn').forEach(function(b) {
+      b.classList.toggle('active', b.dataset.brand === brand);
+    });
+    renderProductTable();
+  }
+
+  function renderProductTable() {
+    const prodTable = document.getElementById('product-table');
+    const rows = Object.values(_productData)
+      .filter(function(r) { return selectedBrand === 'all' || r.brand === selectedBrand; })
+      .sort(function(a, b) { return b.carts - a.carts; });
+    if (rows.length) {
+      prodTable.innerHTML = rows.map(function(r) {
+        const successRate = r.carts > 0 ? Math.round((r.purchased / r.carts) * 100) : null;
+        const rateColor = successRate === null ? '#475569' : successRate >= 50 ? '#10b981' : successRate >= 20 ? '#f59e0b' : '#ef4444';
+        const rateText = successRate === null ? '-' : '%' + successRate;
+        return '<tr>' +
+          '<td><strong>' + r.name + '</strong></td>' +
+          '<td>' + r.views + '</td>' +
+          '<td><strong style="color:#10b981">' + r.carts + '</strong></td>' +
+          '<td><strong style="color:#ef4444">' + r.removes + '</strong></td>' +
+          '<td><strong style="color:#f97316">' + r.purchased + '</strong></td>' +
+          '<td><strong style="color:' + rateColor + '">' + rateText + '</strong></td>' +
+          '</tr>';
+      }).join('');
+    } else {
+      prodTable.innerHTML = '<tr><td colspan="6" class="empty">Bu marka için veri yok.</td></tr>';
+    }
+  }
+
+  function fmtMs(ms) {
+    if (ms < 1000) return ms + 'ms';
+    if (ms < 60000) return (ms/1000).toFixed(1) + 's';
+    return Math.floor(ms/60000) + 'dk ' + Math.round((ms%60000)/1000) + 's';
+  }
+  function fmtTime(iso) {
+    if (!iso) return '-';
+    return new Date(iso).toLocaleTimeString('tr-TR');
+  }
+  function pct(num, den) {
+    if (!den) return '-%';
+    return Math.round((num / den) * 100) + '%';
+  }
+  function fmtPrice(n) {
+    return n.toLocaleString('tr-TR') + ' ₺';
+  }
+
+  function loadData() {
+    const get = k => {
+      try { return JSON.parse(localStorage.getItem(k) || (k === 'fgb_section_totals' ? '{}' : '[]')); }
+      catch(e) { return k === 'fgb_section_totals' ? {} : []; }
+    };
+
+    const clicks      = get('fgb_clicks');
+    const ads         = get('fgb_ads');
+    const sectionTotals = get('fgb_section_totals');
+    const visibility  = get('fgb_visibility');
+    const scroll      = get('fgb_scroll');
+    const perf        = get('fgb_perf');
+    const nav         = get('fgb_nav');
+    const session     = get('fgb_session');
+    const ecom        = get('fgb_ecommerce');
+
+    // -- SESSION INFO --
+    if (session && session.id) {
+      document.getElementById('session-info').innerHTML =
+        'Session: <span>' + session.id.slice(0,8) + '...</span> &nbsp;|&nbsp; ' +
+        'Başlangıç: <span>' + (session.startTime ? new Date(session.startTime).toLocaleString('tr-TR') : '-') + '</span> &nbsp;|&nbsp; ' +
+        'Sayfa Görüntüleme: <span>' + (session.pageViews || 1) + '</span>';
+    }
+
+    // -- DAVRANIŞSAL ÖZET --
+    document.getElementById('total-clicks').textContent = clicks.length;
+    const adClicks = ads.filter(a => a.type === 'ad_click');
+    document.getElementById('total-ad-interactions').textContent = ads.length;
+    document.getElementById('total-ad-clicks').textContent = adClicks.length;
+    const tabHidden = visibility.filter(v => v.type === 'tab_hidden');
+    document.getElementById('total-tab-switches').textContent = tabHidden.length;
+    const scrollEvents = scroll.filter(s => s.type === 'scroll_depth');
+    // Oturum bazlı: her session'ın en derin scroll'u
+    const sessionScrollMap = {};
+    scrollEvents.forEach(function(s) {
+      const sid = s.sessionId || 'unknown';
+      if (!sessionScrollMap[sid] || s.maxPct > sessionScrollMap[sid]) {
+        sessionScrollMap[sid] = s.maxPct;
+      }
+    });
+    const sessionScrollArr = Object.entries(sessionScrollMap);
+    const avgMaxScroll = sessionScrollArr.length
+      ? Math.round(sessionScrollArr.reduce(function(a, b) { return a + b[1]; }, 0) / sessionScrollArr.length)
+      : 0;
+    document.getElementById('max-scroll').textContent = '%' + avgMaxScroll;
+    document.getElementById('max-scroll-sub').textContent = sessionScrollArr.length
+      ? sessionScrollArr.length + ' oturum ortalaması'
+      : 'henüz veri yok';
+
+    // -- OTURUM BAZLI SCROLL PANELİ --
+    const sessionScrollEl = document.getElementById('session-scroll');
+    if (sessionScrollArr.length) {
+      const maxVal = Math.max(...sessionScrollArr.map(function(e) { return e[1]; }), 1);
+      sessionScrollEl.innerHTML = sessionScrollArr.map(function(entry, i) {
+        const sid = entry[0];
+        const val = entry[1];
+        const fillPct = Math.round((val / maxVal) * 100);
+        const color = val >= 75 ? '#10b981' : val >= 40 ? '#f59e0b' : '#ef4444';
+        return '<div class="section-bar">' +
+          '<div class="name"><span>Oturum ' + (i + 1) + ' <small style="color:#475569">…' + sid.slice(-6) + '</small></span><span style="color:' + color + '">%' + val + '</span></div>' +
+          '<div class="bar-track"><div class="bar-fill" style="width:' + fillPct + '%;background:' + color + '"></div></div>' +
+          '</div>';
+      }).join('');
+    } else {
+      sessionScrollEl.innerHTML = '<div class="empty">Henüz scroll verisi yok.</div>';
+    }
+
+    // -- E-TİCARET ÖZET --
+    const countEv = name => ecom.filter(e => e.event === name).length;
+    const viewItems   = countEv('view_item');
+    const addCarts    = countEv('add_to_cart');
+    const removeCarts = countEv('remove_from_cart');
+    const beginCO     = countEv('begin_checkout');
+    const addShip     = countEv('add_shipping_info');
+    const addPay      = countEv('add_payment_info');
+
+    document.getElementById('ecom-view-item').textContent   = viewItems;
+    document.getElementById('ecom-add-cart').textContent    = addCarts;
+    document.getElementById('ecom-remove-cart').textContent = removeCarts;
+    document.getElementById('ecom-checkout').textContent    = beginCO;
+    document.getElementById('ecom-complete').textContent    = addPay;
+
+    // toplam ciro: yalnızca tamamlanan siparişlerin değeri (add_payment_info)
+    const revenue = ecom
+      .filter(e => e.event === 'add_payment_info' && e.value)
+      .reduce((sum, e) => sum + (e.value || 0), 0);
+    document.getElementById('ecom-revenue').textContent = revenue ? revenue.toLocaleString('tr-TR') : '0';
+
+    // dönüşüm: add_to_cart → add_payment_info
+    const convRate = addCarts ? Math.round((addPay / addCarts) * 100) : 0;
+    document.getElementById('ecom-conv').textContent = '%' + convRate;
+
+    // -- CHECKOUT FUNNELI --
+    const funnelSteps = [
+      { label: 'Liste<br>Görüntüleme',  count: countEv('view_item_list') },
+      { label: 'Ürün<br>Görüntüleme',   count: viewItems },
+      { label: 'Sepete<br>Ekleme',      count: addCarts },
+      { label: 'Sepet<br>Görüntüleme',  count: countEv('view_cart') },
+      { label: 'Ödeme<br>Başlatma',     count: beginCO },
+      { label: 'Teslimat<br>Bilgisi',   count: addShip },
+      { label: 'Ödeme<br>Tamamlandı',   count: addPay },
+    ];
+    const funnelEl = document.getElementById('ecom-funnel');
+    if (ecom.length > 0) {
+      funnelEl.innerHTML = funnelSteps.map(function(step) {
+        return '<div class="funnel-step">' +
+          '<div class="f-count">' + step.count + '</div>' +
+          '<div class="f-label">' + step.label + '</div>' +
+          '</div>';
+      }).join('');
+    } else {
+      funnelEl.innerHTML = '<div class="empty">Henüz e-ticaret verisi yok. Siteyi ziyaret edin.</div>';
+    }
+
+    // -- ÜRÜN PERFORMANSI --
+    // -- ÜRÜN PERFORMANSI --
+    const productStats = {};
+    ecom.forEach(function(e) {
+      const items = e.items || [];
+      items.forEach(function(item) {
+        const id = item.item_id || item.item_name || '?';
+        const name = item.item_name || id;
+        const brand = item.item_brand || 'Diğer';
+        if (!productStats[id]) productStats[id] = { name, brand, views: 0, carts: 0, removes: 0, purchased: 0 };
+        if (e.event === 'view_item')        productStats[id].views++;
+        if (e.event === 'add_to_cart')      productStats[id].carts++;
+        if (e.event === 'remove_from_cart') productStats[id].removes++;
+        if (e.event === 'add_payment_info') productStats[id].purchased++;
+      });
+    });
+    _productData = productStats;
+
+    // Marka filtre butonlarını render et
+    const brands = ['all', ...new Set(Object.values(productStats).map(function(r) { return r.brand; }))];
+    const brandFilterEl = document.getElementById('brand-filters');
+    brandFilterEl.innerHTML = brands.map(function(b) {
+      const label = b === 'all' ? 'Tümü' : b;
+      const isActive = selectedBrand === b;
+      return '<button class="brand-btn' + (isActive ? ' active' : '') + '" data-brand="' + b + '" onclick="setBrandFilter(\'' + b + '\')">' + label + '</button>';
+    }).join('');
+
+    renderProductTable();
+
+    // -- SON E-TİCARET OLAYLARI --
+    const ecomLog = document.getElementById('ecom-log');
+    if (ecom.length) {
+      const recent = ecom.slice(-60).reverse();
+      const evLabels = {
+        view_item_list:   'view_item_list',
+        view_item:        'view_item',
+        select_item:      'select_item',
+        add_to_cart:      'add_to_cart',
+        remove_from_cart: 'remove_from_cart',
+        view_cart:        'view_cart',
+        begin_checkout:   'begin_checkout',
+        add_shipping_info:'add_shipping_info',
+        add_payment_info: 'add_payment_info',
+      };
+      ecomLog.innerHTML = recent.map(function(e) {
+        const evClass = 'ev-' + e.event;
+        const label = evLabels[e.event] || e.event;
+        // detail: first item name or value
+        let detail = '';
+        if (e.items && e.items.length) {
+          detail = e.items[0].item_name || '';
+          if (e.items.length > 1) detail += ' +' + (e.items.length - 1) + ' ürün';
+        }
+        if (e.value) detail += (detail ? ' · ' : '') + fmtPrice(e.value);
+        return '<div class="ecom-entry">' +
+          '<span class="ecom-time">' + fmtTime(e.ts) + '</span>' +
+          '<span class="ecom-event ' + evClass + '">' + label + '</span>' +
+          '<span class="ecom-detail">' + detail + '</span>' +
+          '</div>';
+      }).join('');
+    } else {
+      ecomLog.innerHTML = '<div class="empty">E-ticaret olayı yok.</div>';
+    }
+
+    // -- BÖLÜM SÜRELERİ --
+    const sectionNames = { anasayfa: 'Ana Sayfa', urunler: 'Ürünler', kampanyalar: 'Kampanyalar', hakkimizda: 'Hakkımızda', iletisim: 'İletişim' };
+    const maxTime = Math.max(...Object.values(sectionTotals).map(Number), 1);
+    const stEl = document.getElementById('section-times');
+    const sections = Object.keys(sectionNames);
+    if (sections.some(s => sectionTotals[s])) {
+      stEl.innerHTML = sections.map(function(s) {
+        const ms = sectionTotals[s] || 0;
+        const fillPct = Math.round((ms / maxTime) * 100);
+        return '<div class="section-bar">' +
+          '<div class="name"><span>' + sectionNames[s] + '</span><span>' + fmtMs(ms) + '</span></div>' +
+          '<div class="bar-track"><div class="bar-fill" style="width:' + fillPct + '%"></div></div>' +
+          '</div>';
+      }).join('');
+    } else {
+      stEl.innerHTML = '<div class="empty">Henüz veri yok. Siteyi ziyaret edin.</div>';
+    }
+
+    // -- REKLAM TABLOSU --
+    // Görüntülenme = ad_impression, Tıklanma = ad_click + ad_banner_click
+    const adMap = {};
+    ads.forEach(function(a) {
+      const name = a.adName || a.adId || 'Bilinmiyor';
+      if (!adMap[name]) adMap[name] = { name, impressions: 0, clicks: 0 };
+      if (a.type === 'ad_impression') adMap[name].impressions++;
+      else if (a.type === 'ad_click' || a.type === 'ad_banner_click') adMap[name].clicks++;
+    });
+    const adRows = Object.values(adMap).sort((a,b) => b.impressions - a.impressions);
+    const adTable = document.getElementById('ad-table');
+    if (adRows.length) {
+      adTable.innerHTML = adRows.map(function(r) {
+        const ctr = r.impressions ? Math.round((r.clicks / r.impressions) * 100) + '%' : '-%';
+        return '<tr>' +
+          '<td><strong>' + r.name + '</strong></td>' +
+          '<td>' + r.impressions + '</td>' +
+          '<td><strong style="color:#0ea5e9">' + r.clicks + '</strong></td>' +
+          '<td style="color:#10b981">' + ctr + '</td>' +
+          '</tr>';
+      }).join('');
+    } else {
+      adTable.innerHTML = '<tr><td colspan="4" class="empty">Henüz reklam verisi yok.</td></tr>';
+    }
+
+    // -- SON TIKLAMA --
+    const clickList = document.getElementById('click-list');
+    if (clicks.length) {
+      const recent = clicks.slice(-50).reverse();
+      clickList.innerHTML = recent.map(function(c) {
+        return '<div class="click-item">' +
+          '<span class="click-time">' + fmtTime(c.ts) + '</span>' +
+          '<span class="click-id">' + (c.trackId || c.tag || '?') + '</span>' +
+          '<span class="click-text">' + (c.product ? '📦 ' + c.product : c.text || c.path || '') + '</span>' +
+          '</div>';
+      }).join('');
+    } else {
+      clickList.innerHTML = '<div class="empty">Tıklama verisi yok.</div>';
+    }
+
+    // -- SEKME GÖRÜNÜRLÜKLERİ --
+    const visLog = document.getElementById('vis-log');
+    if (visibility.length) {
+      const recent = visibility.slice(-30).reverse();
+      visLog.innerHTML = recent.map(function(v) {
+        const cls = v.type === 'tab_visible' ? 'vis-visible' : 'vis-hidden';
+        const label = v.type === 'tab_visible' ? '✅ Sekme Aktif' : '🔴 Sekme Gizlendi';
+        const away = v.awayMs ? ' (' + fmtMs(v.awayMs) + ' sonra döndü)' : '';
+        return '<div class="vis-entry"><span class="type ' + cls + '">' + label + '</span><span>' + fmtTime(v.ts) + away + '</span></div>';
+      }).join('');
+    } else {
+      visLog.innerHTML = '<div class="empty">Görünürlük verisi yok.</div>';
+    }
+
+    // -- NAV --
+    const navTable = document.getElementById('nav-table');
+    if (nav.length) {
+      const recent = nav.slice(-20).reverse();
+      navTable.innerHTML = recent.map(function(n) {
+        return '<tr><td>' + fmtTime(n.ts) + '</td><td><strong>' + (n.tab || '') + '</strong></td><td>' + (n.text || '') + '</td></tr>';
+      }).join('');
+    } else {
+      navTable.innerHTML = '<tr><td colspan="3" class="empty">Navigasyon verisi yok.</td></tr>';
+    }
+  }
+
+  function exportData() {
+    const get = k => { try { return JSON.parse(localStorage.getItem(k) || (k === 'fgb_section_totals' ? '{}' : '[]')); } catch(e){ return k === 'fgb_section_totals' ? {} : []; }};
+    const keys = ['fgb_clicks','fgb_ads','fgb_sections','fgb_section_totals','fgb_visibility','fgb_scroll','fgb_perf','fgb_nav','fgb_session','fgb_ecommerce'];
+    const data = {};
+    keys.forEach(k => { data[k.replace('fgb_','')] = get(k); });
+    data.exportedAt = new Date().toISOString();
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'fgb_analytics_' + new Date().toISOString().slice(0,10) + '.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function clearData() {
+    if (!confirm('Tüm takip verileri silinecek. Emin misiniz?')) return;
+    ['fgb_clicks','fgb_ads','fgb_sections','fgb_section_totals','fgb_visibility','fgb_scroll','fgb_perf','fgb_nav','fgb_session','fgb_ecommerce'].forEach(k => localStorage.removeItem(k));
+    loadData();
+  }
+
+  function injectTestData() {
+    const get = function(k) { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch(e) { return []; } };
+    const save = function(k, v) { localStorage.setItem(k, JSON.stringify(v)); };
+    const iso = function(ms) { return new Date(ms).toISOString(); };
+
+    const baseTime = Date.now() - 5400000; // 90 dakika önce
+
+    const sessions = [
+      {
+        id: 'TEST-HI-' + Math.random().toString(36).slice(2,8),
+        label: 'Yüksek Etkileşim',
+        scrollMax: 91,
+        sections: { anasayfa: 12000, urunler: 195000, kampanyalar: 38000 },
+        adImpressions: ['hero-kampanya', 'sidebar-reklam', 'floating-reklam'],
+        adClicks: ['hero-kampanya'],
+        navTabs: ['urunler', 'kampanyalar'],
+        ecomEvents: [
+          { event: 'view_item_list', items: [], currency: 'TRY', value: 0 },
+          { event: 'view_item', items: [{ item_id: '1', item_name: 'Samsung RS67A8811B1', item_brand: 'Samsung', item_category: 'No-Frost', price: 27999 }], currency: 'TRY', value: 27999 },
+          { event: 'view_item', items: [{ item_id: '6', item_name: 'Siemens KA95FPEA0N', item_brand: 'Siemens', item_category: 'No-Frost', price: 46999 }], currency: 'TRY', value: 46999 },
+          { event: 'add_to_cart', items: [{ item_id: '1', item_name: 'Samsung RS67A8811B1', item_brand: 'Samsung', item_category: 'No-Frost', price: 27999, quantity: 1 }], currency: 'TRY', value: 27999 },
+          { event: 'view_cart', items: [{ item_id: '1', item_name: 'Samsung RS67A8811B1', item_brand: 'Samsung', item_category: 'No-Frost', price: 27999, quantity: 1 }], currency: 'TRY', value: 27999 },
+          { event: 'begin_checkout', items: [{ item_id: '1', item_name: 'Samsung RS67A8811B1', item_brand: 'Samsung', item_category: 'No-Frost', price: 27999, quantity: 1 }], currency: 'TRY', value: 27999 },
+          { event: 'add_shipping_info', items: [{ item_id: '1', item_name: 'Samsung RS67A8811B1', item_brand: 'Samsung', item_category: 'No-Frost', price: 27999, quantity: 1 }], currency: 'TRY', value: 27999, shipping_tier: 'Standart' },
+          { event: 'add_payment_info', items: [{ item_id: '1', item_name: 'Samsung RS67A8811B1', item_brand: 'Samsung', item_category: 'No-Frost', price: 27999, quantity: 1 }], currency: 'TRY', value: 27999, payment_type: 'Kredi Kartı' }
+        ]
+      },
+      {
+        id: 'TEST-MID-' + Math.random().toString(36).slice(2,8),
+        label: 'Orta Etkileşim',
+        scrollMax: 54,
+        sections: { anasayfa: 28000, urunler: 72000, kampanyalar: 85000 },
+        adImpressions: ['hero-kampanya', 'kampanya-1', 'kampanya-3'],
+        adClicks: ['kampanya-1'],
+        navTabs: ['kampanyalar', 'urunler'],
+        ecomEvents: [
+          { event: 'view_item_list', items: [], currency: 'TRY', value: 0 },
+          { event: 'view_item', items: [{ item_id: '2', item_name: 'LG GBB72SWUGN', item_brand: 'LG', item_category: 'No-Frost', price: 18999 }], currency: 'TRY', value: 18999 },
+          { event: 'view_item', items: [{ item_id: '3', item_name: 'Arçelik 270380 MI', item_brand: 'Arçelik', item_category: 'Statik', price: 12999 }], currency: 'TRY', value: 12999 },
+          { event: 'add_to_cart', items: [{ item_id: '2', item_name: 'LG GBB72SWUGN', item_brand: 'LG', item_category: 'No-Frost', price: 18999, quantity: 1 }], currency: 'TRY', value: 18999 },
+          { event: 'remove_from_cart', items: [{ item_id: '2', item_name: 'LG GBB72SWUGN', item_brand: 'LG', item_category: 'No-Frost', price: 18999, quantity: 1 }], currency: 'TRY', value: 18999 },
+          { event: 'add_to_cart', items: [{ item_id: '3', item_name: 'Arçelik 270380 MI', item_brand: 'Arçelik', item_category: 'Statik', price: 12999, quantity: 1 }], currency: 'TRY', value: 12999 },
+          { event: 'view_cart', items: [{ item_id: '3', item_name: 'Arçelik 270380 MI', item_brand: 'Arçelik', item_category: 'Statik', price: 12999, quantity: 1 }], currency: 'TRY', value: 12999 },
+          { event: 'begin_checkout', items: [{ item_id: '3', item_name: 'Arçelik 270380 MI', item_brand: 'Arçelik', item_category: 'Statik', price: 12999, quantity: 1 }], currency: 'TRY', value: 12999 }
+        ]
+      },
+      {
+        id: 'TEST-LO-' + Math.random().toString(36).slice(2,8),
+        label: 'Düşük Etkileşim',
+        scrollMax: 17,
+        sections: { anasayfa: 6000 },
+        adImpressions: ['hero-kampanya'],
+        adClicks: [],
+        navTabs: [],
+        ecomEvents: [
+          { event: 'view_item_list', items: [], currency: 'TRY', value: 0 },
+          { event: 'view_item', items: [{ item_id: '5', item_name: 'Vestel Mini 45', item_brand: 'Vestel', item_category: 'Mini Frigo', price: 3299 }], currency: 'TRY', value: 3299 }
+        ]
+      }
+    ];
+
+    var scroll = get('fgb_scroll');
+    var ads = get('fgb_ads');
+    var sections = get('fgb_sections');
+    var visibility = get('fgb_visibility');
+    var nav = get('fgb_nav');
+    var ecom = get('fgb_ecommerce');
+
+    var summary = [];
+    var timeOffset = 0;
+
+    sessions.forEach(function(s) {
+      var t = function(delta) { return iso(baseTime + timeOffset + delta); };
+
+      // Scroll
+      scroll.push({ type: 'scroll_depth', maxPct: s.scrollMax, avgPct: Math.round(s.scrollMax * 0.65), samples: 10, sessionId: s.id, ts: t(4000) });
+
+      // Sections
+      var secOffset = 2000;
+      Object.keys(s.sections).forEach(function(sec) {
+        var dur = s.sections[sec];
+        sections.push({ type: 'section_enter', section: sec, sessionId: s.id, ts: t(secOffset) });
+        sections.push({ type: 'section_leave', section: sec, durationMs: dur, sessionId: s.id, ts: t(secOffset + dur) });
+        secOffset += dur + 1000;
+      });
+
+      // Ads
+      s.adImpressions.forEach(function(adId) {
+        ads.push({ type: 'ad_impression', adId: adId, adName: adId, ratio: 80, sessionId: s.id, ts: t(3000) });
+      });
+      s.adClicks.forEach(function(adId) {
+        ads.push({ type: 'ad_click', adId: adId, adName: adId, btnText: 'İncele', sessionId: s.id, ts: t(9000) });
+      });
+
+      // Nav
+      s.navTabs.forEach(function(tab, i) {
+        nav.push({ type: 'nav_click', tab: tab, text: tab, sessionId: s.id, ts: t(5000 + i * 30000) });
+      });
+
+      // Visibility
+      visibility.push({ type: 'tab_hidden', url: 'index.html', sessionId: s.id, ts: t(50000) });
+      visibility.push({ type: 'tab_visible', awayMs: 8000 + Math.round(Math.random() * 20000), url: 'index.html', sessionId: s.id, ts: t(60000) });
+
+      // Ecom
+      var ecomOffset = 12000;
+      s.ecomEvents.forEach(function(ev) {
+        ecom.push(Object.assign({}, ev, { sessionId: s.id, ts: t(ecomOffset) }));
+        ecomOffset += 18000;
+      });
+
+      summary.push(s.label + ' (' + s.id + ') — scroll: %' + s.scrollMax + ', ' + s.ecomEvents.length + ' ecom olayı');
+      timeOffset += 1800000; // 30dk arayla
+    });
+
+    save('fgb_scroll', scroll);
+    save('fgb_ads', ads);
+    save('fgb_sections', sections);
+    save('fgb_visibility', visibility);
+    save('fgb_nav', nav);
+    save('fgb_ecommerce', ecom);
+
+    var statusEl = document.getElementById('inject-status');
+    statusEl.textContent = '✅ 3 test oturumu enjekte edildi';
+    statusEl.style.color = '#10b981';
+
+    document.getElementById('inject-preview').innerHTML =
+      summary.map(function(s) { return '• ' + s; }).join('<br>');
+
+    setTimeout(loadData, 400);
+  }
+
+  loadData();
+  setInterval(loadData, 10000);
+</script>
+</body>
+</html>

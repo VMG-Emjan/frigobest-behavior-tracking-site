@@ -1,36 +1,36 @@
-# FrigoBest - Buzdolabı Satış Sitesi + Davranış Takip Sistemi
+# FrigoBest - Refrigerator Sales Site + Behavior Tracking System
 
-## Dosyalar
+## Files
 
-| Dosya | Açıklama |
+| File | Description |
 |-------|----------|
-| `index.html` | Ana site |
-| `style.css` | Tasarım |
-| `tracker.js` | Davranış takip scripti |
-| `app.js` | Site UI (filtreler, sepet) |
-| `dashboard.html` | Gerçek zamanlı analitik paneli |
+| `index.html` | Main site |
+| `style.css` | Styling |
+| `tracker.js` | Behavior tracking script |
+| `app.js` | Site UI (filters, cart) |
+| `dashboard.html` | Real-time analytics dashboard |
 
-## Nasıl Çalıştırılır
+## How to Run
 
-1. `index.html` dosyasını tarayıcıda aç (çift tıkla veya Live Server kullan)
-2. Sitede gezin, ürünlere tıkla, reklamlara bak
-3. Sol alttaki 📊 butonuna tıkla → Dashboard açılır
-4. Dashboard'dan JSON indir → `Agent Dosyaları/agents/site-analitik-agent/data/imports/` klasörüne at
+1. Open `index.html` in the browser (double-click it or use Live Server)
+2. Browse the site, click on products, look at the ads
+3. Click the 📊 button at the bottom left → the Dashboard opens
+4. Download the JSON from the Dashboard → put it in the `Agent Dosyaları/agents/site-analitik-agent/data/imports/` folder
 
-## Tracker Neler Toplar
+## What the Tracker Collects
 
-| Veri | localStorage Key | Açıklama |
+| Data | localStorage Key | Description |
 |------|-----------------|----------|
-| Tıklamalar | `fgb_clicks` | Her tıklama: element, koordinat, zaman |
-| Reklam | `fgb_ads` | Görüntüleme + tıklama + banner tıklama |
-| Bölüm süreleri | `fgb_section_totals` | Her bölümde toplam ms |
-| Sekme görünürlük | `fgb_visibility` | Sekme gizlendi/göründü + away süresi |
-| Scroll | `fgb_scroll` | Max ve ortalama scroll derinliği |
-| Navigasyon | `fgb_nav` | Nav link tıklamaları |
-| Performans | `fgb_perf` | Sayfa yükleme süresi |
-| Oturum | `fgb_session` | Session ID, user agent, ekran boyutu |
+| Clicks | `fgb_clicks` | Every click: element, coordinates, time |
+| Ads | `fgb_ads` | Impressions + clicks + banner clicks |
+| Section durations | `fgb_section_totals` | Total ms spent in each section |
+| Tab visibility | `fgb_visibility` | Tab hidden/visible + time away |
+| Scroll | `fgb_scroll` | Max and average scroll depth |
+| Navigation | `fgb_nav` | Nav link clicks |
+| Performance | `fgb_perf` | Page load time |
+| Session | `fgb_session` | Session ID, user agent, screen size |
 
-## Tarayıcı Konsolundan Kullanım
+## Usage from the Browser Console
 
 ```javascript
 // Tüm veriyi al
@@ -46,7 +46,11 @@ FGBTracker.getAds()
 FGBTracker.clearAll()
 ```
 
-## Agent Döngüsü
+`getAll()` returns all data, `exportJSON()` downloads it as a JSON file, `getAds()` shows only the ad data and `clearAll()` resets all data.
+
+## Agent Loop
+
+Prompt for the agent (in Turkish): read the `HEARTBEAT.md` file of the `site-analitik-agent` (site analytics agent) and run this loop.
 
 ```
 site-analitik-agent agentinin HEARTBEAT.md dosyasını oku ve bu döngüyü çalıştır.

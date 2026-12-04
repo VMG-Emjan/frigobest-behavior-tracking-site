@@ -1,5 +1,7 @@
 # FrigoBest - Refrigerator Sales Site + Behavior Tracking System
 
+> 🇹🇷 **Türkçe sürüm:** Bu projenin Türkçe belgeli hâli [Releases → Türkçe sürüm](https://github.com/VMG-Emjan/web-frigobest-tracking/releases/tag/turkce) altında. *(A Turkish-language edition is available under Releases.)*
+
 ## Files
 
 | File | Description |
